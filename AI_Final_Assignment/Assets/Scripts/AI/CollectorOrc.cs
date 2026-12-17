@@ -9,14 +9,14 @@ namespace GMPR2010.Assignment2
     public sealed class CollectorOrc : OrcController
     {
         [SerializeField]
-        private Transform[] swordSpawnLocations;
+        private Transform[] lockedCellLocations;
 
         [SerializeField]
         private float spawnArrivalDistance = 0.65f;
 
         [SerializeField] PlayerState playerState;
 
-        private Transform currentSwordTarget;
+        private Transform lockedCellTarget;
         private CardinalDirection fleeDirection = CardinalDirection.None;
         public int index = 0;
 
@@ -27,7 +27,7 @@ namespace GMPR2010.Assignment2
         private void OnEnable()
         {
             //Chooses a new target as soon as the game loads
-            ChooseNewSwordTarget();
+            ChooseNewCellTarget();
         }
         public override CardinalDirection ChooseDirection()
         {
@@ -39,7 +39,7 @@ namespace GMPR2010.Assignment2
             // Continue using that direction while it remains available.
             // Do not choose a new random direction every frame.
 
-            if (Context.VisiblePlayer == true && playerState.IsPowered) //Need to start by checking if the current direction is valid, then if it is pass the whole check state.
+            if (Context.VisiblePlayer == true && playerState.IsPowered)
             {
                 Debug.Log("AHHHHH I DONT KNOW WHAT TO DO");
                 if (IsDirectionAvailable(fleeDirection))
@@ -52,9 +52,9 @@ namespace GMPR2010.Assignment2
             // Sword Visible -> Move Toward Sword
             else if (Context.VisibleSword == true)
             {
-                currentSwordTarget = Context.VisibleSword.transform;
+                lockedCellTarget = Context.VisibleSword.transform;
                 Debug.Log("Snatching sword");
-                return MoveToward(currentSwordTarget.position);
+                return MoveToward(lockedCellTarget.position);
             }
             // Rule 3:
             // Player Visible -> Chase Player
@@ -71,15 +71,13 @@ namespace GMPR2010.Assignment2
             // Choose a different target after arriving.
             if(Context.VisibleSword == false)
             {
-                // Debug.Log("Searching...");
 
-                if (transform.position == swordSpawnLocations[index].position) 
-                //This was way more simple than I was making it to get this to iterate properly.. I tried a good few different odd methods before literally just checking their exact positions.
+                if (transform.position == lockedCellLocations[index].position) 
                 {
-                    ChooseNewSwordTarget();
+                    ChooseNewCellTarget();
                 }
 
-                return MoveToward(swordSpawnLocations[index].position);
+                return MoveToward(lockedCellLocations[index].position);
             }
             Debug.Log("Somehow I got there");
             return Wander();
@@ -99,7 +97,7 @@ namespace GMPR2010.Assignment2
         /// <summary>
         /// Chooses a new sword spawn target that differs from the current target when possible.
         /// </summary>
-        private void ChooseNewSwordTarget()
+        private void ChooseNewCellTarget()
         {
             index++;
             if (index > 3)
