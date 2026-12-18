@@ -99,17 +99,6 @@ namespace GMPR2010.Assignment2
         /// </summary>
         private void DetectVisibleObjects()
         {
-            // Required:
-            // - Physics.OverlapSphere did
-            // - detectedObjectMask / perception mask did
-            // - Physics.Raycast did
-            // - visionObstructionMask
-            // - Player, Sword, and Chest tags did
-            //
-            // Populate:
-            // - context.VisiblePlayer Done
-            // - context.VisibleSword Done
-            // - context.VisibleChest Done
 
             Collider[] detectedColliders = Physics.OverlapSphere(
             transform.position,
@@ -141,7 +130,7 @@ namespace GMPR2010.Assignment2
         /// </summary>
         private Transform GetDetectedObject(Collider detectedCollider)
         {
-            // Search for the Player, Sword, or Chest tag.
+            // Search for the Player, Sword Chest, Orc or CellDoor tag.
             Transform currentTransform = detectedCollider.transform;
 
         while (currentTransform != null)
@@ -149,7 +138,8 @@ namespace GMPR2010.Assignment2
             if (currentTransform.CompareTag("Player")
                 || currentTransform.CompareTag("Sword")
                 || currentTransform.CompareTag("Chest")
-                || currentTransform.CompareTag("Orc"))
+                || currentTransform.CompareTag("Orc")
+                || currentTransform.CompareTag("CellDoor"))
             {
                 return currentTransform;
             }
@@ -238,7 +228,12 @@ namespace GMPR2010.Assignment2
         {
             context.VisibleOrc = perceivedTransform;
         }
-    }
+
+            if (perceivedTransform.CompareTag("CellDoor"))
+            {
+                context.VisibleCell = perceivedTransform;
+            }
+        }
 
         #endregion
     }

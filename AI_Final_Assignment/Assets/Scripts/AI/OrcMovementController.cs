@@ -34,6 +34,8 @@ namespace GMPR2010.Assignment2
         [SerializeField]
         private float swordBoostDuration = 5f;
 
+        [SerializeField] Agents agent;
+
         #endregion
 
         #region Private Variables
@@ -213,7 +215,8 @@ namespace GMPR2010.Assignment2
 
             boostRoutine = null;
             isBoosted = false;
-
+            agent.wasFreed = false;
+            agent.AgentCell.SetActive(true);
             Teleport(spawnPosition);
         }
 

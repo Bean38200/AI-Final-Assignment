@@ -19,6 +19,11 @@ namespace GMPR2010.Assignment2
         public Transform VisibleSword { get; set; }
 
         /// <summary>
+        /// Gets or sets the currently visible cell.
+        /// </summary>
+        public Transform VisibleCell {  get; set; } 
+
+        /// <summary>
         /// Gets or sets the currently visible chest.
         /// </summary>
         public Transform VisibleChest { get; set; }
@@ -37,6 +42,7 @@ namespace GMPR2010.Assignment2
         {
             VisiblePlayer = null;
             VisibleSword = null;
+            VisibleCell = null;
             VisibleChest = null;
             VisibleOrc = null;
         }

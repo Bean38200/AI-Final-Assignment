@@ -7,6 +7,7 @@ TagManager:
   - Orc
   - Chest
   - Sword
+  - CellDoor
   layers:
   - Default
   - TransparentFX
