@@ -29,6 +29,7 @@ namespace GMPR2010.Assignment2
         public Transform VisibleChest { get; set; }
 
         public Transform VisibleOrc { get; set; }
+        public Transform VisibleGuard { get; set; }
 
         /// <summary>
         /// Gets the movement directions that are not blocked by walls or pits.

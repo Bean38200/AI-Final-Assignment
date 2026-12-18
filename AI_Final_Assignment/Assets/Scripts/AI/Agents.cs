@@ -20,10 +20,9 @@ namespace GMPR2010.Assignment2
         [SerializeField] AgentState agentState;
         [SerializeField] public GameObject AgentCell;
         public int index = 0;
-        public bool wasFreed = false;
 
         /// <summary>
-        /// Evaluates the current context and chooses the Hunter's movement direction.
+        /// Evaluates the current context and chooses the Agents state and movement direction.
         /// </summary>
         public override CardinalDirection ChooseDirection()
         {
@@ -33,59 +32,58 @@ namespace GMPR2010.Assignment2
                     if(!Context.VisibleCell)
                     {
                         agentState = AgentState.FreedPrisoner;
-                        wasFreed = true;
                         break;
                     }
                     return CardinalDirection.None;
 
                 case AgentState.FreedPrisoner:
-                    wasFreed = true;
+                    //Run away from powered visible player
                     if (Context.VisiblePlayer == true && playerState.IsPowered)
                     {
-                        Debug.Log("Running away from scary player");
                         return MoveAway(Context.VisiblePlayer.position);
                     }
-                    // Rule 2:
-                    // Sword Visible -> Move Toward Sword
+                    //Runs away from visible guard
+                    if (Context.VisibleGuard)
+                    {
+                        return MoveAway(Context.VisibleGuard.position);
+                    }
+                    //grabs the sword if it can see it
                     if (Context.VisibleSword == true)
                     {
-                        Debug.Log("It's shivin' time!");
                         return MoveToward(Context.VisibleSword.position);
                     }
-                    // Rule 3:
-                    // Player Visible -> Chase Player
+                    //runs towards the player if they see it
                     if (Context.VisiblePlayer == true)
                     {
-                        Debug.Log("KILL THE WARDEN!");
                         return MoveToward(Context.VisiblePlayer.position);
                     }
                     return Wander();
 
                 case AgentState.Jailbreaker:
-                    wasFreed = true;
-                    if (Context.VisiblePlayer == true && playerState.IsPowered)
+                    //Runs away from the player if they see it
+                    if (Context.VisiblePlayer)
                     {
-                        Debug.Log("Running away from scary player");
                         return MoveAway(Context.VisiblePlayer.position);
                     }
-                    // Rule 2:
-                    // Sword Visible -> Move Toward Sword
-                    if (Context.VisibleSword == true)
+                    //Moves towards a locked cell if they can see it
+                    if (Context.VisibleCell)
                     {
-                        Debug.Log("It's shivin' time!");
-                        return MoveToward(Context.VisibleSword.position);
+                        return MoveToward(Context.VisibleCell.position);
                     }
-                    // Rule 3:
-                    // Player Visible -> Chase Player
-                    if (Context.VisiblePlayer == true)
+                    //Runs away from a visible guard
+                    if (Context.VisibleGuard)
                     {
-                        Debug.Log("KILL THE WARDEN!");
-                        return MoveToward(Context.VisiblePlayer.position);
+                        return MoveAway(Context.VisibleGuard.position);
                     }
                     return Wander();
 
                 case AgentState.Guard:
-                    break;
+                    //Chases after visible orcs/prisoners (I was far too lazy to change the tag in all the places it was referenced from Orc to Prisoner)
+                    if(Context.VisibleOrc)
+                    {
+                        return MoveToward(Context.VisibleOrc.position);
+                    }
+                    return Wander();
             }
             Debug.Log("Wandering..");
             return Wander();
@@ -100,19 +98,10 @@ namespace GMPR2010.Assignment2
                 && PlayerState.Instance.IsPowered
                 && Context.VisiblePlayer != null;
         }
-        private void ChooseNewCellTarget()
-        {
-            index++;
-            if (index > 11)
-            {
-                index = 0;
-            }
-            Debug.Log($"Index: {index}");
-            // Selects from the list of locked cells.
-        }
 
         void OnTriggerEnter(Collider other)
         {
+            //Allows only the jailbreaker to unlock cells
             if (agentState == AgentState.Jailbreaker)
             {
                 if (other.CompareTag("CellDoor"))
@@ -121,11 +110,16 @@ namespace GMPR2010.Assignment2
                 }
             }
         }
-        private IEnumerator FreedWait()
+        private void OnCollisionEnter(Collision collision)
         {
-            yield return new WaitForSeconds(1);
-            if (wasFreed == false)
-                AgentCell.SetActive(false);
+            //Allows the guards to capture prisoners, also have inCell here due to collision bugs so that if a prisoner gets to the inCell state and doesn't die they actually will
+            if (agentState == AgentState.FreedPrisoner || agentState == AgentState.Jailbreaker || agentState == AgentState.InCell)
+            {
+                if (collision.gameObject.CompareTag("Guard"))
+                {
+                    MovementController.Respawn();
+                }
+            }
         }
     }
 }

@@ -139,7 +139,8 @@ namespace GMPR2010.Assignment2
                 || currentTransform.CompareTag("Sword")
                 || currentTransform.CompareTag("Chest")
                 || currentTransform.CompareTag("Orc")
-                || currentTransform.CompareTag("CellDoor"))
+                || currentTransform.CompareTag("CellDoor")
+                || currentTransform.CompareTag("Guard"))
             {
                 return currentTransform;
             }
@@ -154,12 +155,6 @@ namespace GMPR2010.Assignment2
         /// </summary>
         private bool HasLineOfSight(Transform detectedObject)
         {
-            // Required:
-            // - Physics.Raycast
-            // - visionObstructionMask
-            //
-            // Walls block sight.
-            // Pits do not block sight.
             if(detectedObject == transform)
             {
                 return false;
@@ -232,6 +227,11 @@ namespace GMPR2010.Assignment2
             if (perceivedTransform.CompareTag("CellDoor"))
             {
                 context.VisibleCell = perceivedTransform;
+            }
+
+            if (perceivedTransform.CompareTag("Guard"))
+            {
+                context.VisibleGuard = perceivedTransform;
             }
         }
 

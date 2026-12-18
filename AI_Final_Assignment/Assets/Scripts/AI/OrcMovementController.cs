@@ -212,10 +212,10 @@ namespace GMPR2010.Assignment2
             {
                 StopCoroutine(boostRoutine);
             }
-
+            //Added the agent as a reference in this script so that I could lock their cell when they died, having it in the 'inCell' state was causing so. so. many. issues.
+            //I spent like 2-3 hours trying to fix it in the Agents script but then thought of this which worked wonders for my case.
             boostRoutine = null;
             isBoosted = false;
-            agent.wasFreed = false;
             agent.AgentCell.SetActive(true);
             Teleport(spawnPosition);
         }

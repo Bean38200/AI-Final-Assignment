@@ -8,6 +8,7 @@ TagManager:
   - Chest
   - Sword
   - CellDoor
+  - Guard
   layers:
   - Default
   - TransparentFX
@@ -23,7 +24,7 @@ TagManager:
   - PercievedObject
   - Pickup
   - CellDoor
-  - 
+  - Guard
   - 
   - 
   - 
